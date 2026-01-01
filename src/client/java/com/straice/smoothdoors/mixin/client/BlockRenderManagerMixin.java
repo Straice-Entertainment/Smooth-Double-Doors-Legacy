@@ -18,18 +18,14 @@ import java.util.List;
 public class BlockRenderManagerMixin {
 
     @Inject(
-            method = "renderBlock",
+            method = "renderBlock(Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/BlockRenderView;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;ZLjava/util/List;)V",
             at = @At("HEAD"),
             cancellable = true
     )
-    private void sdd$renderBlock(BlockState state,
-                                BlockPos pos,
-                                BlockRenderView world,
-                                MatrixStack matrices,
-                                VertexConsumer vertexConsumer,
-                                boolean cull,
-                                List<?> list,
-                                CallbackInfo ci) {
+    private void sdd$renderBlock(BlockState state, BlockPos pos, BlockRenderView world,
+                                 MatrixStack matrices, VertexConsumer vertexConsumer,
+                                 boolean cull, List<Object> parts,
+                                 CallbackInfo ci) {
         if (SddAnimator.shouldHideInChunk(pos, state)) {
             ci.cancel();
         }
