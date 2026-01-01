@@ -1,4 +1,4 @@
-package com.straice.smoothdoors.client;
+package com.straice.smoothdoors.mixin.client;
 
 import com.straice.smoothdoors.client.anim.SddAnimator;
 import net.minecraft.client.render.Camera;
