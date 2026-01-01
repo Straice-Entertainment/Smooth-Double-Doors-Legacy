@@ -104,7 +104,7 @@ public class SddConfigScreen extends Screen {
         }));
         y += 40;
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Save and close"), btn -> {
+        addDrawableChild(ButtonWidget.builder(Text.literal("Done"), btn -> {
             SddConfigManager.save();
             if (this.client != null) this.client.setScreen(parent);
         }).dimensions(centerX - 120, y, 240, h).build());
