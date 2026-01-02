@@ -1,2 +1,1 @@
-# Smooth-Double-Doors
-
+![](https://cdn.modrinth.com/data/cached_images/32ba119c8ecfc5dc242e1bae8d1d6420936bd0d9.png)
