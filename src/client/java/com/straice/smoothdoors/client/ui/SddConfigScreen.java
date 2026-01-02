@@ -23,7 +23,7 @@ public class SddConfigScreen extends Screen {
     private static final int ROW_WIDTH = 310;
     private static final int COLUMN_WIDTH = 150;
     private static final int COLUMN_GAP = 10;
-    private static final int GROUP_GAP = 8;
+    private static final int GROUP_GAP = 10;
 
     private final Screen parent;
     private final SddConfig cfg;
