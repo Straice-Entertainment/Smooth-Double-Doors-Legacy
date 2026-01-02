@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "client.ClientWorldMixin",
-    "client.BlockRenderManagerMixin"
+    "client.BlockRenderManagerMixin",
+    "client.BlockModelRendererMixin",
+    "client.ChunkRendererRegionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
