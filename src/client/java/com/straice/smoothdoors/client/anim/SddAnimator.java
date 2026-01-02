@@ -5,7 +5,6 @@ import com.straice.smoothdoors.config.SddConfigManager;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.*;
-import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.client.MinecraftClient;
@@ -14,7 +13,6 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.*;
-import net.minecraft.util.shape.VoxelShape;
 
 import java.lang.reflect.Field;
 
@@ -22,7 +20,7 @@ public final class SddAnimator {
 
     private static final MinecraftClient MC = MinecraftClient.getInstance();
 
-    // DuraciÃƒÆ’Ã‚Â³n base (segundos) a speed = 1.0x
+    // Base duration (seconds) at speed = 1.0x
     private static final float BASE_DURATION_S = 0.35f;
 
     private static final Long2ObjectOpenHashMap<Anim> ANIMS = new Long2ObjectOpenHashMap<>();
@@ -44,7 +42,7 @@ public final class SddAnimator {
 
     // === API usada por mixins ===
 
-    /** Oculta el bloque vanilla mientras animamos (evita ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œdoble puertaÃƒÂ¢Ã¢â€šÂ¬Ã‚Â). */
+    /** Oculta el bloque vanilla mientras animamos (evita doble puerta). */
     public static boolean shouldHideInChunk(BlockPos pos, BlockState state) {
         synchronized (ANIMS) {
             if (ANIMS.containsKey(pos.asLong())) return true;
@@ -160,7 +158,7 @@ public final class SddAnimator {
 
         matrices.push();
 
-        // Fijo en mundo: bloque - cÃƒÆ’Ã‚Â¡mara
+        // Fijo en mundo: bloque - camara
         matrices.translate(
                 pos.getX() - camPos.x,
                 pos.getY() - camPos.y,
@@ -170,10 +168,13 @@ public final class SddAnimator {
         float eased = easeInOut(t);
         float angleDeg = lerpAngleDeg(anim.fromOpen, anim.toOpen, eased, anim.kind, state);
 
-        applyTransform(anim.kind, state, angleDeg, matrices);
-
         int light = WorldRenderer.getLightmapCoordinates((net.minecraft.world.BlockRenderView) MC.world, pos);
-        MC.getBlockRenderManager().renderBlockAsEntity(state, matrices, consumers, light, OverlayTexture.DEFAULT_UV);
+        if (anim.kind == Kind.FENCE_GATE) {
+            FenceGateAnimation.render(state, angleDeg, matrices, consumers, light, OverlayTexture.DEFAULT_UV);
+        } else {
+            applyTransform(anim.kind, state, angleDeg, matrices);
+            MC.getBlockRenderManager().renderBlockAsEntity(state, matrices, consumers, light, OverlayTexture.DEFAULT_UV);
+        }
 
         matrices.pop();
     }
@@ -207,7 +208,7 @@ public final class SddAnimator {
         }
     }
 
-    // === ÃƒÆ’Ã‚Ângulos y transforms ===
+    // === Angulos y transforms ===
 
     private static float lerpAngleDeg(boolean fromOpen, boolean toOpen, float t, Kind kind, BlockState state) {
         float a = angleFor(kind, state, fromOpen);
@@ -230,142 +231,11 @@ public final class SddAnimator {
 
     private static void applyTransform(Kind kind, BlockState state, float angleDeg, MatrixStack matrices) {
         switch (kind) {
-            case DOOR -> transformDoor(state, angleDeg, matrices);
-            case TRAPDOOR -> transformTrapdoor(state, angleDeg, matrices);
-            case FENCE_GATE -> transformFenceGate(state, angleDeg, matrices);
-        }
-    }
-
-    /**
-     * FIX del pivote:
-     * Estabas rotando alrededor de una ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œpuntaÃƒÂ¢Ã¢â€šÂ¬Ã‚Â (esquina). Una puerta real rota alrededor de la lÃƒÆ’Ã‚Â­nea de bisagra:
-     * - Coordenada del eje de bisagra (hingeSide): en el BORDE del modelo (min/max del bounding box)
-     * - Coordenada perpendicular: en el CENTRO del modelo (centro del bounding box)
-     *
-     * Esto quita el efecto de que la animaciÃƒÆ’Ã‚Â³n ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œempiece por encima/encimaÃƒÂ¢Ã¢â€šÂ¬Ã‚Â y que parezca que se desplaza.
-     */
-    private static void transformDoor(BlockState state, float angleDeg, MatrixStack matrices) {
-        if (MC.world == null) return;
-
-        Direction facing = state.get(DoorBlock.FACING);
-        DoorHinge hinge = state.get(DoorBlock.HINGE);
-
-        Direction hingeSide = (hinge == DoorHinge.RIGHT)
-                ? facing.rotateYClockwise()
-                : facing.rotateYCounterclockwise();
-
-        Box bb = state.getOutlineShape(MC.world, BlockPos.ORIGIN, ShapeContext.absent()).getBoundingBox();
-
-        float cx = (float) ((bb.minX + bb.maxX) * 0.5);
-        float cz = (float) ((bb.minZ + bb.maxZ) * 0.5);
-
-        float pivotX = cx;
-        float pivotZ = cz;
-
-        switch (hingeSide) {
-            case EAST -> pivotX = (float) bb.maxX;
-            case WEST -> pivotX = (float) bb.minX;
-            case SOUTH -> pivotZ = (float) bb.maxZ;
-            case NORTH -> pivotZ = (float) bb.minZ;
-            default -> {
-                pivotX = cx;
-                pivotZ = cz;
+            case DOOR -> DoorAnimation.apply(state, angleDeg, matrices, MC.world);
+            case TRAPDOOR -> TrapdoorAnimation.apply(state, angleDeg, matrices, MC.world);
+            case FENCE_GATE -> {
             }
         }
-
-        float thickness = (facing == Direction.NORTH || facing == Direction.SOUTH)
-                ? (float) (bb.maxZ - bb.minZ)
-                : (float) (bb.maxX - bb.minX);
-        float halfT = thickness * 0.5f;
-
-        float dX = 0.0f;
-        float dZ = 0.0f;
-        switch (facing) {
-            case NORTH -> dZ = halfT;
-            case SOUTH -> dZ = -halfT;
-            case WEST -> dX = halfT;
-            case EAST -> dX = -halfT;
-            default -> {
-                dX = 0.0f;
-                dZ = 0.0f;
-            }
-        }
-
-        double rad = Math.toRadians(angleDeg);
-        float cos = (float) Math.cos(rad);
-        float sin = (float) Math.sin(rad);
-        float rotDX = dX * cos - dZ * sin;
-        float rotDZ = dX * sin + dZ * cos;
-        float shiftX = dX - rotDX;
-        float shiftZ = dZ - rotDZ;
-
-        matrices.translate(shiftX, 0.0f, shiftZ);
-        matrices.translate(pivotX, 0.0f, pivotZ);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(angleDeg));
-        matrices.translate(-pivotX, 0.0f, -pivotZ);
-    }
-
-    // (trapdoors/gates luego los ajustamos)
-    private static void transformTrapdoor(BlockState state, float baseAngleDeg, MatrixStack matrices) {
-        if (MC.world == null) return;
-
-        Direction facing = state.get(TrapdoorBlock.FACING);
-        BlockHalf half = state.get(TrapdoorBlock.HALF);
-
-        VoxelShape collShape = state.getCollisionShape(MC.world, BlockPos.ORIGIN, ShapeContext.absent());
-        Box bb = collShape.isEmpty()
-                ? state.getOutlineShape(MC.world, BlockPos.ORIGIN, ShapeContext.absent()).getBoundingBox()
-                : collShape.getBoundingBox();
-
-        float angle;
-        switch (facing) {
-            case NORTH -> angle = baseAngleDeg;
-            case SOUTH -> angle = -baseAngleDeg;
-            case EAST  -> angle = baseAngleDeg;
-            case WEST  -> angle = -baseAngleDeg;
-            default -> angle = baseAngleDeg;
-        }
-        if (half == BlockHalf.TOP) angle = -angle;
-
-        float pivotX = (float) ((bb.minX + bb.maxX) * 0.5);
-        float pivotZ = (float) ((bb.minZ + bb.maxZ) * 0.5);
-        Direction hingeSide = facing.getOpposite();
-        switch (hingeSide) {
-            case NORTH -> pivotZ = (float) bb.minZ;
-            case SOUTH -> pivotZ = (float) bb.maxZ;
-            case WEST -> pivotX = (float) bb.minX;
-            case EAST -> pivotX = (float) bb.maxX;
-            default -> {
-                pivotX = (float) ((bb.minX + bb.maxX) * 0.5);
-                pivotZ = (float) ((bb.minZ + bb.maxZ) * 0.5);
-            }
-        }
-        float thickness = (float) (bb.maxY - bb.minY);
-        float halfT = thickness > 0.0f ? thickness * 0.5f : (3.0f / 32.0f);
-
-        float pivotYClosed = (half == BlockHalf.TOP) ? (float) bb.maxY - halfT : (float) bb.minY + halfT;
-        float pivotYOpen = (half == BlockHalf.TOP) ? (float) bb.maxY : (float) bb.minY;
-
-        float progress = MathHelper.clamp(Math.abs(angle) / 90.0f, 0.0f, 1.0f);
-        float pivotY = MathHelper.lerp(progress, pivotYClosed, pivotYOpen);
-        float pivotXInterp = pivotX;
-        float pivotZInterp = pivotZ;
-
-        matrices.translate(pivotXInterp, pivotY, pivotZInterp);
-
-        if (facing == Direction.NORTH || facing == Direction.SOUTH) {
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(angle));
-        } else {
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(angle));
-        }
-
-        matrices.translate(-pivotXInterp, -pivotY, -pivotZInterp);
-    }
-
-    private static void transformFenceGate(BlockState state, float angleDeg, MatrixStack matrices) {
-        matrices.translate(0.5f, 0.0f, 0.5f);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(angleDeg));
-        matrices.translate(-0.5f, 0.0f, -0.5f);
     }
 
     // === Utilidades ===
@@ -511,4 +381,3 @@ public final class SddAnimator {
         }
     }
 }
-

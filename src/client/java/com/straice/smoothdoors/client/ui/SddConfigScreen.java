@@ -57,11 +57,11 @@ public class SddConfigScreen extends Screen {
 
         // Fence gates row
         addDrawableChild(toggle(leftX, y, colW, h,
-                () -> "Fences | Use: " + (cfg.connectFenceGates ? "ON" : "OFF"),
+                () -> "Gates | Use: " + (cfg.connectFenceGates ? "ON" : "OFF"),
                 () -> cfg.connectFenceGates = !cfg.connectFenceGates));
 
         addDrawableChild(toggle(rightX, y, colW, h,
-                () -> "Fences | Redstone: " + (cfg.redstoneDoubleFenceGates ? "ON" : "OFF"),
+                () -> "Gates | Redstone: " + (cfg.redstoneDoubleFenceGates ? "ON" : "OFF"),
                 () -> cfg.redstoneDoubleFenceGates = !cfg.redstoneDoubleFenceGates));
 
         y += 34;
@@ -78,7 +78,7 @@ public class SddConfigScreen extends Screen {
         y += 24;
 
         addDrawableChild(toggle(centerX - 120, y, 240, h,
-                () -> "Animation Fences: " + (cfg.animateFenceGates ? "ON" : "OFF"),
+                () -> "Animation Gates: " + (cfg.animateFenceGates ? "ON" : "OFF"),
                 () -> cfg.animateFenceGates = !cfg.animateFenceGates));
         y += 34;
 
@@ -98,7 +98,7 @@ public class SddConfigScreen extends Screen {
         y += 24;
 
         addDrawableChild(new SpeedSlider(centerX - 120, y, 240, h,
-                "Speed Fences", cfg.fenceGateSpeed, v -> {
+                "Speed Gates", cfg.fenceGateSpeed, v -> {
             cfg.fenceGateSpeed = v;
             SddConfigManager.save();
         }));
