@@ -5,10 +5,10 @@ public class SddConfig {
     public boolean redstoneDoubleDoors = true;
 
     public boolean connectTrapdoors = false; 
-    public boolean redstoneDoubleTrapdoors = true;
+    public boolean redstoneDoubleTrapdoors = false;
 
-    public boolean connectFenceGates = true;
-    public boolean redstoneDoubleFenceGates = true;
+    public boolean connectFenceGates = false;
+    public boolean redstoneDoubleFenceGates = false;
 
     public boolean animateDoors = true;
     public boolean animateTrapdoors = true;
