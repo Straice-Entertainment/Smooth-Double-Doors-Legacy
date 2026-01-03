@@ -1,6 +1,6 @@
 ![](https://cdn.modrinth.com/data/cached_images/32ba119c8ecfc5dc242e1bae8d1d6420936bd0d9.png)
 
-Smooth Double Doors makes paired doors open together and adds fluid animations to doors, trapdoors, and fence gates. It keeps vanilla behavior and works with redstone, while letting you toggle features and adjust animation speed in‑game config. The mod is texture‑pack friendly and does not replace models or require resource packs, so it plays nicely with your existing packs.
+Smooth Double Doors makes **paired doors open together** and adds **fluid animations** to **doors**, **trapdoors**, and **fence gates**. It keeps vanilla behavior and works with redstone, while letting you toggle features and adjust animation speed in‑game config. The mod is **texture‑pack friendly** and does **not replace models or require resource packs**, so it plays nicely with your existing packs.
 
 Supports all door, trapdoor, and fence gate types.
 
