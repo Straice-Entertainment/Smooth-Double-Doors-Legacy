@@ -9,4 +9,4 @@ By default, double trapdoors and double fence gates are disabled, but you can en
 ![](https://cdn.modrinth.com/data/cached_images/1ef934457f61d163da0934d664e4f9d6127462b5.png)
 
 # Dependencies
-Requires Mod Menu for the config screen.
+Requires [Mod Menu](https://modrinth.com/mod/modmenu) for the config screen.
